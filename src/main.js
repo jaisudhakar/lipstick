@@ -252,7 +252,7 @@ async function boot() {
       const o = st.tick(t);
       if (o && o.anchors) {
         drawSpots(o);
-        if (story.inside > 0 || o.T < 3.5) setChapter(Math.min(3, Math.floor(clamp(story.inside) * 4 * 0.999)));
+        if (o.T < 3.5) setChapter(Math.max(0, Math.min(3, Math.round(o.T))));
         $$('.ch-tab .r').forEach((r, i) => {
           const p = clamp(story.inside * 4 - i);
           r.style.strokeDashoffset = String(144.5 * (1 - p));
