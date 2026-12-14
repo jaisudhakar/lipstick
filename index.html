@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Roselle Lip Lab · 3D Lipstick Concept</title>
+  <meta name="description" content="Roselle Lip Lab: a scroll-driven 3D lipstick concept site built with plain HTML, CSS, Three.js, GSAP and Lenis.">
+  <meta name="theme-color" content="#8e0b27">
+  <link rel="preload" href="fonts/bodoni-moda-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="is-loading">
+
+  <!-- 1 · Preloader: liquid lipstick floods the screen, the logo surfaces, arches drain it away -->
+  <div id="preloader" aria-hidden="true">
+    <canvas id="pl-canvas"></canvas>
+    <div class="pl-logo"><span class="rose-mark"></span><span class="pl-word">Roselle</span></div>
+    <div class="pl-count"><span id="pl-num">000</span>%</div>
+  </div>
+
+  <!-- Frame: thin rounded border + corner marks, like a viewfinder -->
+  <div class="frame" aria-hidden="true"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i></div>
+
+  <header class="nav" id="nav">
+    <a class="logo" href="#sale" aria-label="Roselle home"><span class="rose-mark"></span><span class="logo-word">Roselle</span></a>
+    <nav class="pill" aria-label="Sections">
+      <span class="pill-glow" id="pill-glow"></span>
+      <a href="#sale" data-sec="sale">Sale</a>
+      <a href="#inside" data-sec="inside">Inside</a>
+      <a href="#muse" data-sec="muse">Muses</a>
+      <a href="#shop" data-sec="shop">Shop</a>
+      <a href="#reels" data-sec="reels">Reels</a>
+      <a href="#finder" data-sec="finder">Finder</a>
+      <a href="#edit" data-sec="edit">Edit</a>
+    </nav>
+    <div class="nav-right">
+      <span class="chip-off"><i class="dot"></i>30% OFF</span>
+      <button class="bag" id="bag" aria-label="Bag"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><b id="bag-count">0</b></button>
+      <a class="cta" href="#shop">Seal a kiss</a>
+    </div>
+  </header>
+
+  <div class="hud" aria-hidden="true">
+    <span id="hud-scroll">SCROLL 000%</span>
+    <span id="hud-shade">SHADE 01/08 · TWIST 000°</span>
+  </div>
+
+  <!-- One shared 3D canvas stays fixed over the story sections (Inside + Swirl) -->
+  <canvas id="story-gl" aria-hidden="true"></canvas>
+
+  <main>
+    <!-- 2 · Sale hero -->
+    <section id="sale" class="hero">
+      <canvas id="hero-gl" aria-hidden="true"></canvas>
+      <div class="hero-head">
+        <p class="eyebrow mono">Black Friday · Early access</p>
+        <h1 class="hero-title">
+          <span class="big">30<sup>%</sup></span>
+          <span class="lines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="off"><em>off</em><em>everything</em></span>
+        </h1>
+      </div>
+      <div class="hero-meta">
+        <p class="mono small" id="hero-index">01 / 08 · VELVET</p>
+        <h2 class="script" id="hero-name">Cherry Kiss</h2>
+      </div>
+      <div class="hero-price"><s id="hero-old">$28</s><b id="hero-new">$19.60</b></div>
+      <button class="round prev" id="hero-prev" aria-label="Previous shade"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+      <button class="round next" id="hero-next" aria-label="Next shade"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+      <a class="btn-outline hero-cta" href="#shop">Shop the sale <span>→</span></a>
+    </section>
+
+    <!-- 3 · Inside, four chapters (pinned) -->
+    <section id="inside" class="inside">
+      <div class="inside-stage">
+        <svg class="arch" viewBox="0 0 400 640" aria-hidden="true">
+          <path d="M20 640 V200 A180 180 0 0 1 380 200 V640" fill="none" stroke="rgba(255,214,200,.28)" stroke-width="1.5"/>
+          <path d="M50 640 V205 A150 150 0 0 1 350 205 V640" fill="none" stroke="rgba(255,214,200,.16)" stroke-width="1"/>
+        </svg>
+        <div class="arch-glow" aria-hidden="true"></div>
+        <svg class="leaders" id="leaders" aria-hidden="true"></svg>
+        <div class="spots" id="spots"></div>
+        <div class="chapter">
+          <div class="ch-progress mono"><b id="ch-num">01</b><span class="bar"><i id="ch-bar"></i></span><span>04</span></div>
+          <p class="eyebrow mono" id="ch-eyebrow">Chapter 01 — The Case</p>
+          <div class="ch-titles" id="ch-titles"></div>
+          <div class="ch-bodies" id="ch-bodies"></div>
+        </div>
+        <div class="ch-tabs" id="ch-tabs"></div>
+      </div>
+    </section>
+
+    <!-- 4 · Ribbon swirl (own scroll room) -->
+    <section id="swirl" class="swirl">
+      <div class="swirl-stage">
+        <p class="swirl-word" aria-hidden="true">Roselle</p>
+        <div class="swirl-copy">
+          <p class="eyebrow mono">Sealed with a swirl</p>
+          <h2 class="display reveal">Wrapped <em>in red</em></h2>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 · Muse arc -->
+    <section id="muse" class="muse">
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow mono">The muse arc — ten portraits</p>
+          <h2 class="display reveal">Worn by <em>muses</em></h2>
+        </div>
+        <div class="sec-side">
+          <p>Ten faces, eight Roselle shades, worn the way they're meant to be worn. Pause on a portrait, add its shade to your bag.</p>
+          <p class="mono small hint">↔ Drag to explore</p>
+        </div>
+      </div>
+      <div class="ring-wrap" id="ring-wrap"><div class="ring" id="ring"></div></div>
+      <svg class="marquee" viewBox="0 0 1600 220" preserveAspectRatio="none" aria-hidden="true">
+        <path id="mq-path" d="M-200 70 Q800 230 1800 60" fill="none"/>
+        <text><textPath href="#mq-path" id="mq-text" startOffset="0"></textPath></text>
+      </svg>
+      <div class="muse-ctas">
+        <a class="btn-light" href="#shop">Shop all shades</a>
+        <a class="btn-outline" href="#finder">Find your match</a>
+      </div>
+    </section>
+
+    <!-- 7 · Swatch bar (pinned, horizontal) -->
+    <section id="shop" class="shop">
+      <div class="shop-pin">
+        <div class="sec-head">
+          <div>
+            <p class="eyebrow mono">The swatch bar — eight shades</p>
+            <h2 class="display reveal">Pick your <em>pout</em></h2>
+          </div>
+          <div class="sec-side"><p>Tilt a card, hover to paint a swatch, press it. Hit <span class="plus-ico">+</span> to drop a shade into your bag.</p></div>
+        </div>
+        <div class="track" id="track"></div>
+      </div>
+    </section>
+
+    <!-- 8 · Lip reels -->
+    <section id="reels" class="reels">
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow mono">— Lip reels — 06 films</p>
+          <h2 class="display reveal">On the <em>lips</em></h2>
+        </div>
+        <div class="sec-side">
+          <p>Six shades filmed the way they get worn: swatched, blotted, kissed, laughed in. Tap the centre reel to open it full screen.</p>
+          <div class="reel-ctrl">
+            <button class="round" id="reel-prev" aria-label="Previous reel"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+            <button class="round solid" id="reel-pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.4"/></svg></button>
+            <button class="round" id="reel-next" aria-label="Next reel"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="sprockets" aria-hidden="true"></div>
+      <div class="flow" id="flow"></div>
+    </section>
+
+    <!-- 10 · Shade finder -->
+    <section id="finder" class="finder">
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow mono">Shade finder — try it on</p>
+          <h2 class="display reveal">Find your <em>match</em></h2>
+        </div>
+      </div>
+      <div class="finder-card">
+        <div class="tryon" id="tryon"></div>
+        <div class="finder-info">
+          <div class="fi-top">
+            <div>
+              <h3 class="fi-name" id="fi-name">Cherry Kiss</h3>
+              <p class="mono small" id="fi-meta">VELVET · BLACK CHERRY · VITAMIN E · $28</p>
+            </div>
+            <a class="btn-light small-btn" href="#shop" id="see3d">See it in 3D →</a>
+          </div>
+          <p class="mono label">Skin tone</p>
+          <div class="skins" id="skins"></div>
+          <p class="mono label">Shade</p>
+          <div class="pills" id="pills"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 · The edit -->
+    <section id="edit" class="edit">
+      <div class="set" id="set">
+        <div class="set-light" aria-hidden="true"></div>
+        <svg class="branches" viewBox="0 0 1600 900" aria-hidden="true" id="branches"></svg>
+        <div class="set-head">
+          <h2 class="edit-title">Top 7 Roselle Shades for Winter 2026</h2>
+          <p class="mono small">Hover a shade to meet it · + to bag</p>
+        </div>
+        <div class="podiums" id="podiums"></div>
+        <div class="edit-card" id="edit-card" hidden></div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <div class="foot-logo"><span class="rose-mark"></span>Roselle</div>
+      <p>A made-up lipstick label · scroll-driven 3D concept built in plain HTML, CSS &amp; JavaScript.</p>
+      <p class="mono small">Three.js · GSAP ScrollTrigger · Lenis · No framework</p>
+    </footer>
+  </main>
+
+  <!-- 9 · Reel viewer -->
+  <div class="viewer" id="viewer" hidden>
+    <div class="viewer-bg" id="viewer-bg"></div>
+    <div class="viewer-stage" id="viewer-stage"></div>
+    <button class="viewer-close round" id="viewer-close" aria-label="Close">✕</button>
+  </div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

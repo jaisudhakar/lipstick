@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Roselle · Desktop + Mobile reel</title>
+<style>
+  @font-face { font-family: 'Bodoni Moda'; src: url(../fonts/bodoni-moda-latin-800-normal.woff2) format('woff2'); font-weight: 800; }
+  @font-face { font-family: 'Bodoni Moda'; src: url(../fonts/bodoni-moda-latin-600-italic.woff2) format('woff2'); font-weight: 600; font-style: italic; }
+  @font-face { font-family: 'Inter'; src: url(../fonts/inter-latin-600-normal.woff2) format('woff2'); font-weight: 600; }
+  @font-face { font-family: 'Inter'; src: url(../fonts/inter-latin-700-normal.woff2) format('woff2'); font-weight: 700; }
+  @font-face { font-family: 'JetBrains Mono'; src: url(../fonts/jetbrains-mono-latin-700-normal.woff2) format('woff2'); font-weight: 700; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; }
+  body { position: relative; font-family: Inter, sans-serif; color: #1b1b1f;
+    background: radial-gradient(90% 60% at 50% 42%, #fbfbfc 0%, #ededf0 60%, #dcdce1 100%); }
+  .grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(0,0,0,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.035) 1px, transparent 1px); background-size: 54px 54px; mask-image: radial-gradient(70% 55% at 50% 45%, #000, transparent); }
+  .tags { position: absolute; top: 74px; left: 0; right: 0; display: flex; justify-content: center; gap: 12px; }
+  .tag { padding: 11px 20px; border-radius: 999px; background: #fff; border: 1px solid #d9d9de; font-weight: 700; font-size: 22px; box-shadow: 0 6px 18px rgba(0,0,0,.06); }
+  .tag b { color: #c8102e; }
+  .build { position: absolute; top: 168px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; padding: 20px 38px; border-radius: 999px; background: #fff; box-shadow: 0 14px 40px rgba(0,0,0,.12), inset 0 0 0 1px #e4e4e8; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 30px; letter-spacing: .06em; white-space: nowrap; }
+  .build i { width: 18px; height: 18px; border-radius: 50%; background: #e5132f; box-shadow: 0 0 0 6px rgba(229,19,47,.18); }
+  .build small { font-size: 17px; color: #8a8a92; letter-spacing: .12em; }
+  .desk { position: absolute; left: 30px; top: 290px; width: 1020px; border-radius: 22px; overflow: hidden; background: #111; box-shadow: 0 40px 80px rgba(20,0,6,.28), 0 0 0 1px rgba(0,0,0,.08); }
+  .bar { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #f4f4f6; border-bottom: 1px solid #e2e2e6; }
+  .bar i { width: 12px; height: 12px; border-radius: 50%; }
+  .bar i:nth-child(1) { background: #ff5f57; } .bar i:nth-child(2) { background: #febc2e; } .bar i:nth-child(3) { background: #28c840; }
+  .url { margin-left: 18px; flex: 1; height: 26px; border-radius: 8px; background: #fff; border: 1px solid #e2e2e6; font-size: 14px; color: #6b6b73; display: flex; align-items: center; padding: 0 12px; font-weight: 600; }
+  .desk img { display: block; width: 1020px; height: 573.75px; }
+  .phone { position: absolute; left: 50%; top: 735px; width: 436px; height: 920px; margin-left: -218px; border-radius: 62px; background: #0d0d10; padding: 16px; box-shadow: 0 50px 90px rgba(20,0,6,.38), inset 0 0 0 2px #2b2b31, 0 0 0 1px rgba(0,0,0,.2); }
+  .phone .scr { position: relative; width: 404px; height: 888px; border-radius: 47px; overflow: hidden; background: #8e0b27; }
+  .phone img { display: block; width: 404px; height: 874.3px; }
+  .status { height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 6px 34px 0 38px; background: #7a0a22; color: #fff; font-weight: 700; font-size: 17px; }
+  .status span:last-child { letter-spacing: 2px; font-size: 13px; }
+  .phone .island { position: absolute; left: 50%; top: 10px; width: 112px; height: 30px; margin-left: -56px; border-radius: 20px; background: #000; z-index: 2; }
+  .side { position: absolute; top: 1040px; width: 290px; }
+  .side.l { left: 46px; } .side.r { right: 46px; text-align: right; }
+  .side small { display: block; font-size: 24px; color: #6d6d75; font-weight: 600; }
+  .side b { display: block; font-family: 'Bodoni Moda', serif; font-weight: 800; font-size: 104px; line-height: 1; margin: 2px 0 4px; letter-spacing: -.02em; }
+  .side span { display: block; font-size: 22px; color: #8a8a92; }
+  .side u { display: inline-block; width: 60px; height: 5px; margin-top: 16px; background: #e5132f; border-radius: 3px; }
+  .chip { position: absolute; display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 999px; background: #fff; box-shadow: 0 10px 26px rgba(0,0,0,.12); font-weight: 700; font-size: 20px; }
+  .chip .rd { width: 12px; height: 12px; border-radius: 50%; background: #e5132f; }
+  .c1 { left: 52px; top: 905px; } .c2 { right: 52px; top: 905px; }
+  .sticker { position: absolute; left: 40px; top: 1450px; width: 250px; padding: 22px 22px 18px; border-radius: 18px; background: #fff; border: 3px solid #1b1b1f; box-shadow: 6px 8px 0 #1b1b1f; transform: rotate(-4deg); text-align: center; }
+  .sticker .h { display: inline-flex; gap: 8px; align-items: center; padding: 4px 12px; border-radius: 999px; background: #1b1b1f; color: #fff; font-family: 'JetBrains Mono', monospace; font-size: 16px; letter-spacing: .14em; }
+  .sticker .h i { width: 10px; height: 10px; border-radius: 50%; background: #e5132f; }
+  .sticker q { display: block; font-family: 'Bodoni Moda', serif; font-style: italic; font-weight: 600; font-size: 56px; margin: 8px 0 2px; quotes: '“' '”'; }
+  .sticker p { margin: 0; font-weight: 700; font-size: 19px; }
+  .stack { position: absolute; right: 40px; top: 1460px; width: 260px; text-align: right; }
+  .stack p { margin: 0 0 8px; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 17px; letter-spacing: .1em; color: #6d6d75; }
+  .stack h3 { margin: 0; font-family: 'Bodoni Moda', serif; font-style: italic; font-weight: 600; font-size: 44px; color: #b30f2e; }
+  .foot { position: absolute; left: 0; right: 0; top: 1700px; text-align: center; font-size: 19px; font-weight: 600; color: #8a8a92; letter-spacing: .04em; }
+  .pop { opacity: 0; transform: translateY(26px) scale(.96); }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="tags">
+    <span class="tag pop">HTML · CSS · JS</span>
+    <span class="tag pop"><b>Three.js</b> 3D</span>
+    <span class="tag pop">GSAP</span>
+    <span class="tag pop">UI / UX</span>
+    <span class="tag pop">Responsive</span>
+  </div>
+  <div class="build pop"><i></i>DESKTOP + MOBILE <small>BUILD</small></div>
+
+  <div class="desk pop">
+    <div class="bar"><i></i><i></i><i></i><div class="url">roselle-lip-lab · index.html</div></div>
+    <img id="d" alt="">
+  </div>
+
+  <span class="chip c1 pop"><i class="rd"></i>Scroll-driven 3D</span>
+  <span class="chip c2 pop">8 shades · 0 photos</span>
+
+  <div class="side l pop"><small>Pixel-perfect</small><b>UI</b><span>every screen size</span><u></u></div>
+  <div class="side r pop"><small>Interactive</small><b>3D</b><span>+ lipstick configurator</span><u></u></div>
+
+  <div class="phone pop"><div class="scr"><div class="island"></div><div class="status"><span>9:41</span><span>●●● ▮</span></div><img id="m" alt=""></div></div>
+
+  <div class="sticker pop"><span class="h"><i></i>COMMENT</span><q>repo</q><p>for the project files</p></div>
+  <div class="stack pop"><p>PLAIN HTML BUILD</p><h3>Roselle<br>Lip Lab</h3></div>
+  <div class="foot pop">Three.js · GSAP ScrollTrigger · Lenis · no framework</div>
+
+<script>
+  // Driven frame by frame by capture.mjs: setFrame(t, desktopSrc, mobileSrc)
+  const pops = [...document.querySelectorAll('.pop')];
+  const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+  window.setFrame = (t, d, m) => new Promise((res) => {
+    pops.forEach((el, i) => {
+      const k = ease((t - 0.1 - i * 0.07) / 0.6);
+      el.style.opacity = k;
+      const base = el.classList.contains('build') ? 'translateX(-50%) ' : el.classList.contains('sticker') ? 'rotate(-4deg) ' : '';
+      el.style.transform = base + `translateY(${(1 - k) * 26}px) scale(${0.96 + 0.04 * k})`;
+    });
+    document.querySelector('.phone').style.transform = `translateY(${Math.sin(t * 1.1) * 5}px)`;
+    document.querySelector('.sticker').style.transform = `rotate(${-4 + Math.sin(t * 2) * 1.5}deg) translateY(${(1 - ease((t - 1.2) / 0.6)) * 26}px)`;
+    const a = document.getElementById('d'), b = document.getElementById('m');
+    let n = 0;
+    const done = () => { if (++n === 2) res(); };
+    a.onload = b.onload = done;
+    a.onerror = b.onerror = done;
+    a.src = d; b.src = m;
+  });
+</script>
+</body>
+</html>
