@@ -28,15 +28,17 @@ npm run serve        # http://localhost:5173
 | 7 | **Swatch bar** | Pinned horizontal carousel. Cards tilt toward the pointer, hovering paints a swatch, and `+` adds to the bag (live count in the nav) |
 | 8 | **Lip reels** | 9:16 coverflow that drifts, pauses on hover, and can be dragged. Prev, pause and next controls |
 | 9 | **Reel viewer** | Tap the centre reel: stories-style full screen with progress bars. Tap the sides to skip, hold to pause, swipe down or press Esc to close |
-| 10 | **Shade finder** | SVG lip try-on (skin, pores, creases, gloss) with 6 skin tones × 8 shades. Colours tween smoothly. "See it in 3D" jumps back to the hero shade |
-| 11 | **The edit** | "Top 7" still life built in container-query units, with lipsticks on pedestals and a hover card |
+| 10 | **Shade finder** | Photo try-on: a real lip close-up per skin tone (6), recoloured live to any of the 8 shades, with highlights that follow the finish. Colours tween smoothly. "See it in 3D" jumps back to the hero shade |
+| 11 | **The edit** | "Top 7" still life over a photographed cherry-blossom set, with the 3D lipsticks on pedestals and a hover card |
 
 The muse film (section 6 in the notes) is left out because it needs real video footage.
 
 ### How it works
 
 - **The lipstick is code, not a model.** It is built from lathed profiles (case, gold bands, sleeve, bevelled bullet, cap) with `open` and `twist` values. Each shade is just a colour set. See `src/lipstick.js`.
-- **No photos.** Every lipstick image in the cards, reels and edit is rendered from the same 3D model at load (`src/snapshots.js`). The lips are layered SVG (`src/art.js`).
+- **Photoreal art, made with Kling.** The hero silk, muse portraits, reels, swatch-card product shots, try-on faces and the edit set are AI renders made with Kling Image 4.0 (all fictional people and a made-up label). `tools/prepare_images.py` turns the raw renders (`assets/raw/`, not committed) into the web images in `assets/img/`, and builds the lip masks and shading maps for the try-on.
+- **Real studio reflections.** The 3D lipsticks are lit by a photographed studio panorama (`assets/img/studio-env.jpg`, inlined into the bundle so it works from `file://`). Its softboxes are pushed into a pseudo-HDR range before prefiltering, so the rose gold and lacquer pick up real highlights (`loadStudio` in `src/lipstick.js`).
+- **The try-on never reads pixels.** The finder recolours the lips with canvas blend modes only (shading × colour, a highlight pass, then the mask), so it also runs from `file://`.
 - **Scroll is the timeline.** ScrollTrigger writes 0–1 numbers (`inside`, `swirlIn`, `swirl`) and both the 3D scene and the DOM read them every frame (`src/story.js`, `src/main.js`).
 - **Mobile** gets its own poses, camera and layout (`< 820px`).
 
@@ -52,10 +54,12 @@ src/                ES-module sources
   story.js          fixed story scene: poses, ingredients, ribbon, petals
   sections.js       muse arc, swatch bar, reels + viewer, finder, edit
   preloader.js      liquid intro
-  snapshots.js      renders every shade to images
-  art.js            SVG lips, swatch, props
+  snapshots.js      renders every shade standing up (edit podiums)
+  art.js            colour helpers
   data.js           shades, chapters, muses, reels
 assets/app.js       bundled build (npm run build)
+assets/img/         Kling photos, try-on masks and shading maps, studio map
+tools/              prepare_images.py (raw Kling renders -> assets/img)
 fonts/              Bodoni Moda, Inter, JetBrains Mono (OFL, via Fontsource)
 video/              showcase reel + the recorder that made it
 ```

@@ -1,5 +1,5 @@
-// Render every shade once into still images (used by the swatch cards, muse
-// portraits, reels and the edit). The real 3D lipstick, no product photos.
+// Render every shade once into a still image of the real 3D lipstick standing
+// upright (used on the podiums in the edit). Lit by the same studio map.
 import * as THREE from 'three';
 import { createLipstick, makeEnvironment } from './lipstick.js';
 
@@ -28,24 +28,12 @@ export function renderSnapshots(shades) {
   addStudioLights(scene);
   const cam = new THREE.PerspectiveCamera(24, W / H, 0.1, 100);
 
-  const out = { card: [], stand: [] };
+  const out = { stand: [] };
   const L = createLipstick(shades[0]);
   scene.add(L.root);
 
   for (const s of shades) {
     L.setShade(s);
-    // Card: bullet up, cap floating above it
-    L.setTwist(1);
-    L.cap.visible = true;
-    L.cap.position.set(0.04, 1.215 + 1.95, 0.0);
-    L.cap.rotation.set(0.12, 0, -0.16);
-    L.root.rotation.set(0.05, -0.38, 0.0);
-    L.root.position.set(0, -0.2, 0);
-    cam.position.set(0, 1.4, 12.4);
-    cam.lookAt(0, 0.62, 0);
-    renderer.render(scene, cam);
-    out.card.push(trim(canvas));
-
     // Stand: uncapped, upright, three-quarter view for pedestals
     L.cap.visible = false;
     L.root.rotation.set(0.0, -0.42, 0);

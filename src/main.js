@@ -3,6 +3,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { SHADES, CHAPTERS } from './data.js';
 import { renderSnapshots } from './snapshots.js';
+import { loadStudio } from './lipstick.js';
+import studioURL from '../assets/img/studio-env.jpg';
 import { createHero, heroText } from './hero.js';
 import { createStory, state as story } from './story.js';
 import { runPreloader } from './preloader.js';
@@ -159,6 +161,7 @@ function scrollTo(y, immediate = false) {
 // ---------- Boot ----------
 async function boot() {
   try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* ignore */ }
+  await loadStudio(studioURL);
   const snaps = renderSnapshots(SHADES);
 
   const hero = createHero($('#hero-gl'), { onShade: (i, s) => heroText(i, s) });

@@ -17,8 +17,53 @@ const FINISH = {
   Gloss:  { roughness: 0.12, clearcoat: 1.0, sheen: 0.0 },
 };
 
+// A real photo studio (a Kling render, see tools/prepare_images.py) used as the
+// reflection map. The JPG is inlined in the bundle so it works from file:// too.
+// LDR photos make dull reflections, so the softboxes are pushed up into a
+// pseudo-HDR range before the map is prefiltered.
+let studio = null;
+export function loadStudio(url) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const w = img.naturalWidth, h = img.naturalHeight;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(img, 0, 0);
+      const src = g.getImageData(0, 0, w, h).data;
+      const data = new Float32Array(w * h * 4);
+      const lin = (v) => Math.pow(v / 255, 2.2);
+      // flip rows: canvas is top-down, DataTexture is bottom-up
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = ((h - 1 - y) * w + x) * 4, o = (y * w + x) * 4;
+          let r = lin(src[i]), gg = lin(src[i + 1]), b = lin(src[i + 2]);
+          const l = 0.2126 * r + 0.7152 * gg + 0.0722 * b;
+          const k = l > 0.62 ? 1 + Math.pow((l - 0.62) / 0.38, 2) * 14 : 1;
+          data[o] = r * k * 1.0; data[o + 1] = gg * k * 0.9; data[o + 2] = b * k * 0.86; data[o + 3] = 1;
+        }
+      }
+      const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat, THREE.FloatType);
+      tex.mapping = THREE.EquirectangularReflectionMapping;
+      tex.magFilter = THREE.LinearFilter;
+      tex.minFilter = THREE.LinearFilter;
+      tex.needsUpdate = true;
+      studio = tex;
+      resolve(tex);
+    };
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
+
 export function makeEnvironment(renderer) {
   const pmrem = new THREE.PMREMGenerator(renderer);
+  if (studio) {
+    const t = pmrem.fromEquirectangular(studio).texture;
+    pmrem.dispose();
+    return t;
+  }
   const room = new RoomEnvironment();
   // Warm the studio up a little so gold reads as rose gold.
   room.traverse((o) => {

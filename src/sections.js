@@ -1,7 +1,14 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SHADES, MUSES, REELS, SKINS } from './data.js';
-import { lipsSVG, lipVars, applyVars, swatchSVG, PROPS, mix } from './art.js';
+import { mix } from './art.js';
+
+// Photoreal art made with Kling (see tools/prepare_images.py)
+const IMG = 'assets/img/';
+const pad2 = (n) => String(n).padStart(2, '0');
+export const shopImg = (s) => `${IMG}shop-${s.id}.jpg`;
+const museImg = (i) => `${IMG}muse-${pad2(i + 1)}.jpg`;
+const reelImg = (i) => `${IMG}reel-${pad2(i + 1)}.jpg`;
 
 const $ = (s, r = document) => r.querySelector(s);
 const isMobile = () => window.innerWidth < 820;
@@ -62,11 +69,9 @@ export function initMuse(snaps) {
     const s = SHADES[m.s];
     const c = document.createElement('article');
     c.className = 'mcard';
-    const bgA = mix(s.caseC, '#ffffff', 0.18), bgB = s.deep;
     c.innerHTML = `
-      <div class="art" style="background:radial-gradient(120% 80% at 30% 20%, ${bgA}, ${s.caseC} 45%, ${bgB})"></div>
-      <div class="lip-art"></div>
-      <img class="stick" src="${snaps.card[m.s]}" alt="">
+      <img class="photo" src="${museImg(i)}" alt="${m.t}: ${s.name} lipstick" loading="lazy" decoding="async">
+      <span class="tint" style="background:linear-gradient(180deg, ${s.deep}00 40%, ${s.deep}cc)"></span>
       <span class="num">${String(i + 1).padStart(2, '0')}</span>
       <div class="txt">
         <div class="tag">${m.tag} · ${s.finish}</div>
@@ -74,10 +79,6 @@ export function initMuse(snaps) {
         <p>${m.b}</p>
         <div class="row"><div class="shade">${s.name}<b>$${s.price}</b></div><button class="add">Add +</button></div>
       </div>`;
-    const lip = c.querySelector('.lip-art');
-    lip.innerHTML = lipsSVG({ skin: false });
-    applyVars(lip, lipVars(s.bullet, '#e8b49a', s.finish === 'Gloss' ? 1 : 0.55));
-    lip.style.transform = `rotate(${(i % 3 - 1) * 8}deg)`;
     c.querySelector('.add').addEventListener('click', (e) => { e.stopPropagation(); addToBag(); });
     ring.appendChild(c);
     return c;
@@ -110,20 +111,18 @@ export function initMuse(snaps) {
 // ---------------- Swatch bar ----------------
 export function initShop(snaps) {
   const track = $('#track');
-  const props = ['cherry', 'heart', 'compact'];
   const cards = SHADES.map((s, i) => {
     const c = document.createElement('article');
     c.className = 'scard';
-    c.style.background = `radial-gradient(110% 70% at 50% 30%, ${mix(s.caseC, '#ffffff', 0.12)}, ${s.caseC} 40%, ${s.deep} 100%)`;
+    c.style.background = s.deep;
     const labels = ['Hydration', 'Shine', 'Pigment', 'Wear'];
     c.innerHTML = `
+      <img class="photo" src="${shopImg(s)}" alt="${s.name} lipstick, ${s.finish.toLowerCase()} finish" loading="lazy" decoding="async">
+      <span class="shade-top" style="background:linear-gradient(180deg, ${s.deep}e6, ${s.deep}00)"></span>
+      <span class="shade-bot" style="background:linear-gradient(0deg, ${s.deep} 26%, ${s.deep}d9 52%, ${s.deep}00)"></span>
       <span class="idx">${String(i + 1).padStart(2, '0')} / ${String(SHADES.length).padStart(2, '0')}</span>
       <span class="fin">${s.finish}</span>
       <div class="sname">${s.name.split(' ').join('<br>')}</div>
-      <div class="swatch" style="background:linear-gradient(90deg, ${s.bullet}, ${mix(s.bullet, '#ffffff', 0.25)} 60%, ${s.bullet})"></div>
-      <img class="stick" src="${snaps.card[i]}" alt="${s.name} lipstick">
-      <div class="prop p1">${PROPS[props[i % 3]]}</div>
-      <div class="prop p2">${PROPS[props[(i + 1) % 3]]}</div>
       <div class="notes"><span>${s.notes[0]}</span><span>${s.notes[1]}</span></div>
       <div class="stats">${labels.map((l, k) => `<div>${l}<span><i style="width:${s.stats[k]}%"></i></span></div>`).join('')}</div>
       <div class="price">$${s.price}</div>
@@ -164,17 +163,12 @@ function reelCard(r, i, snaps) {
   const c = document.createElement('article');
   c.className = 'rcard';
   c.innerHTML = `
-    <div class="scene" style="background:radial-gradient(120% 70% at 50% 10%, ${mix(s.bullet, '#ffffff', 0.3)}, ${s.caseC} 45%, ${s.deep})"></div>
-    <div class="lip-art"></div>
-    <img class="stick" src="${snaps.card[r.s]}" alt="">
+    <div class="scene" style="background:${s.deep}"><img src="${reelImg(i)}" alt="${r.t}" loading="lazy" decoding="async"></div>
     <div class="sheen"></div>
     <span class="chipr"><i></i>Reel ${String(i + 1).padStart(2, '0')}</span>
     <span class="time">0:${String(r.d).padStart(2, '0')}</span>
     <span class="play"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></span>
     <div class="txt"><small><i></i>${s.name}</small><h4>${r.t}</h4><p>${r.sub}</p><div class="prog"><i></i></div></div>`;
-  const lip = c.querySelector('.lip-art');
-  lip.innerHTML = lipsSVG({ skin: true });
-  applyVars(lip, lipVars(s.bullet, ['#e9c2a0', '#d29a72', '#f4dccd', '#ad7247', '#e9c2a0', '#7f4d2e'][i % 6], s.finish === 'Gloss' ? 1 : 0.6));
   return c;
 }
 
@@ -266,14 +260,52 @@ $('#viewer-bg')?.addEventListener('click', closeViewer);
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeViewer(); });
 
 // ---------------- Shade finder ----------------
+// A real photo per skin tone (lips shot in a classic red). The lips are
+// recoloured on a canvas with blend modes only: shading x shade colour, plus a
+// highlight pass for the finish, cut out by a soft mask. No pixel reads, so it
+// also runs from file://.
+const loadImg = (src) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+function tryonSet(i) {
+  const b = `${IMG}tryon-${i}`;
+  return Promise.all([`${b}.jpg`, `${b}-shade.jpg`, `${b}-spec.jpg`, `${b}-mask.png`].map(loadImg))
+    .then(([photo, shade, spec, mask]) => ({ photo, shade, spec, mask }));
+}
+
 export function initFinder({ onSee } = {}) {
   const tryon = $('#tryon');
-  tryon.innerHTML = lipsSVG({ skin: true }) + `<div class="armchip">${swatchSVG()}<small>ARM SWATCH</small></div>`;
-  const cur = { lip: SHADES[0].bullet, skin: SKINS[2].c, gloss: 0.6 };
+  tryon.innerHTML = `<canvas width="1440" height="810" aria-label="Lip try-on preview"></canvas>
+    <div class="armchip"><img alt=""><small>THE BULLET</small></div>`;
+  const cv = tryon.querySelector('canvas');
+  const g = cv.getContext('2d');
+  const lay = document.createElement('canvas');
+  lay.width = cv.width; lay.height = cv.height;
+  const L = lay.getContext('2d');
+  const sets = SKINS.map((_, i) => tryonSet(i));
+  const cur = { lip: SHADES[0].bullet, gloss: 0.6, set: null };
   const sel = { shade: 0, skin: 2 };
   const glossOf = (s) => ({ Matte: 0.12, Velvet: 0.3, Satin: 0.55, Cream: 0.65, Gloss: 1 }[s.finish] ?? 0.5);
-  const paint = () => applyVars(tryon, lipVars(cur.lip, cur.skin, cur.gloss));
-  paint();
+
+  function paint() {
+    const S = cur.set;
+    if (!S || !S.photo) return;
+    const W = cv.width, H = cv.height;
+    // lips layer
+    L.globalCompositeOperation = 'source-over'; L.globalAlpha = 1;
+    L.drawImage(S.shade, 0, 0, W, H);
+    L.globalCompositeOperation = 'lighter';
+    L.drawImage(S.shade, 0, 0, W, H);            // x2: the average lip tone becomes white
+    L.globalCompositeOperation = 'multiply';
+    L.fillStyle = cur.lip; L.fillRect(0, 0, W, H); // x the shade colour
+    L.globalCompositeOperation = 'lighter';
+    L.globalAlpha = 0.06 + cur.gloss * 0.42;
+    L.drawImage(S.spec, 0, 0, W, H);             // highlights for the finish
+    L.globalAlpha = 1;
+    L.globalCompositeOperation = 'destination-in';
+    L.drawImage(S.mask, 0, 0, W, H);             // keep only the lips
+    g.globalCompositeOperation = 'source-over';
+    g.drawImage(S.photo, 0, 0, W, H);
+    g.drawImage(lay, 0, 0);
+  }
 
   const skins = $('#skins'), pills = $('#pills');
   SKINS.forEach((k, i) => {
@@ -293,14 +325,15 @@ export function initFinder({ onSee } = {}) {
     pills.appendChild(b);
   });
 
-  function tweenTo(lip, skin, gloss) {
-    const from = { ...cur };
+  let tw = null;
+  function tweenTo(lip, gloss) {
+    const from = { lip: cur.lip, gloss: cur.gloss };
     const o = { t: 0 };
-    gsap.to(o, {
+    tw && tw.kill();
+    tw = gsap.to(o, {
       t: 1, duration: 0.8, ease: 'power2.inOut',
       onUpdate: () => {
         cur.lip = mix(from.lip, lip, o.t);
-        cur.skin = mix(from.skin, skin, o.t);
         cur.gloss = from.gloss + (gloss - from.gloss) * o.t;
         paint();
       },
@@ -313,40 +346,27 @@ export function initFinder({ onSee } = {}) {
     $('#fi-name').textContent = s.name;
     $('#fi-name').style.color = mix(s.bullet, '#ffffff', 0.25);
     $('#fi-meta').textContent = `${s.finish} · ${s.notes.join(' · ')} · $${s.price}`.toUpperCase();
-    tweenTo(s.bullet, SKINS[sel.skin].c, glossOf(s));
+    tryon.querySelector('.armchip img').src = shopImg(s);
+    tweenTo(s.bullet, glossOf(s));
   }
   function setSkin(i) {
     sel.skin = i;
     [...skins.children].forEach((p, k) => p.classList.toggle('on', k === i));
-    tweenTo(SHADES[sel.shade].bullet, SKINS[i].c, glossOf(SHADES[sel.shade]));
+    sets[i].then((S) => {
+      if (sel.skin !== i) return;
+      cur.set = S;
+      paint();
+      gsap.fromTo(cv, { opacity: 0.35 }, { opacity: 1, duration: 0.5, ease: 'power2.out' });
+    });
   }
   $('#see3d').addEventListener('click', (e) => { e.preventDefault(); onSee && onSee(sel.shade); });
+  setSkin(sel.skin);
   setShade(0);
-  return { setShade, setSkin };
+  return { setShade, setSkin, ready: sets[sel.skin] };
 }
 
 // ---------------- The edit ----------------
-function branchSVG(seed = 3) {
-  let s = seed;
-  const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
-  const paths = [];
-  const grow = (x, y, a, len, w, depth) => {
-    if (depth <= 0 || len < 8) return;
-    const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
-    const mx = (x + x2) / 2 + (rnd() - 0.5) * len * 0.25, my = (y + y2) / 2 + (rnd() - 0.5) * len * 0.25;
-    paths.push(`<path d="M${x.toFixed(1)} ${y.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke-width="${w.toFixed(1)}"/>`);
-    const n = 2 + (rnd() > 0.6 ? 1 : 0);
-    for (let i = 0; i < n; i++) grow(x2, y2, a + (rnd() - 0.5) * 1.3, len * (0.62 + rnd() * 0.2), w * 0.66, depth - 1);
-  };
-  grow(470, 760, -1.75, 150, 9, 7);
-  grow(560, 700, -1.35, 120, 7, 6);
-  grow(1150, 760, -1.45, 150, 9, 7);
-  grow(1250, 700, -1.9, 120, 7, 6);
-  return `<g fill="none" stroke="#8c5a43" stroke-linecap="round" opacity=".75">${paths.join('')}</g>`;
-}
-
 export function initEdit(snaps) {
-  $('#branches').innerHTML = branchSVG(7);
   const host = $('#podiums');
   const card = $('#edit-card');
   // [centre x, width, box height] in container-query units, plus the shade and number
